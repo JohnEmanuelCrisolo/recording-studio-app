@@ -16,5 +16,6 @@ public interface UserService {
     public boolean restoreUser(int id);
     public List<User> searchUsers(String keyword);
     public boolean loginUser(String username, String password);
+    public User findUserByUsername(String username);
 
 }

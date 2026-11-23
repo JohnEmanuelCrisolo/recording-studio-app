@@ -182,5 +182,65 @@ public class ArtistView {
                     artist.getName());
         }
     }
+    public void handleMenu() {
+
+        while (true) {
+
+            System.out.println("\n===== Artist Management =====");
+            System.out.println("1. View Artists");
+            System.out.println("2. Create Artist");
+            System.out.println("3. Update Artist");
+            System.out.println("4. Search Artist");
+            System.out.println("5. Archive Artist");
+            System.out.println("6. Restore Artist");
+            System.out.println("7. Delete Artist");
+            System.out.println("0. Back");
+            System.out.print("Enter choice: ");
+
+            int choice = promptForInt();
+
+            switch (choice) {
+                case 1:
+                    displayAllArtists();
+                    break;
+                case 2:
+                    createArtist();
+                    break;
+                case 3:
+                    updateArtist();
+                    break;
+                case 4:
+                    searchArtists();
+                    break;
+                case 5:
+                    archiveArtist();
+                    break;
+                case 6:
+                    restoreArtist();
+                    break;
+                case 7:
+                    deleteArtist();
+                    break;
+                case 0:
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        }
+    }
+
+    private int promptForInt() {
+
+        while (!scanner.hasNextInt()) {
+            System.out.println("Invalid input. Please enter a number.");
+            scanner.nextLine();
+            System.out.print("Try again: ");
+        }
+
+        int number = scanner.nextInt();
+        scanner.nextLine();
+
+        return number;
+    }
 
 }

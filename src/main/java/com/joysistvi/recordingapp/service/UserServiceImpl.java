@@ -150,5 +150,9 @@ public class UserServiceImpl implements UserService {
             return false;
         }
     }
+    @Override
+    public User findUserByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
 
 }

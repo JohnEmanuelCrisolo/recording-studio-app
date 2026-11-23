@@ -215,5 +215,65 @@ public class UserView {
 
         userService.loginUser(username, password);
     }
+    public void handleMenu() {
+
+        while (true) {
+
+            System.out.println("\n===== User Management =====");
+            System.out.println("1. View Users");
+            System.out.println("2. Create User");
+            System.out.println("3. Update User");
+            System.out.println("4. Search User");
+            System.out.println("5. Archive User");
+            System.out.println("6. Restore User");
+            System.out.println("7. Delete User");
+            System.out.println("0. Back");
+            System.out.print("Enter choice: ");
+
+            int choice = promptForInt();
+
+            switch (choice) {
+                case 1:
+                    displayAllUsers();
+                    break;
+                case 2:
+                    createUser();
+                    break;
+                case 3:
+                    updateUser();
+                    break;
+                case 4:
+                    searchUsers();
+                    break;
+                case 5:
+                    archiveUser();
+                    break;
+                case 6:
+                    restoreUser();
+                    break;
+                case 7:
+                    deleteUser();
+                    break;
+                case 0:
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        }
+    }
+
+    private int promptForInt() {
+
+        while (!scanner.hasNextInt()) {
+            System.out.println("Invalid input. Please enter a number.");
+            scanner.nextLine();
+            System.out.print("Try again: ");
+        }
+
+        int number = scanner.nextInt();
+        scanner.nextLine();
+
+        return number;
+    }
 
 }

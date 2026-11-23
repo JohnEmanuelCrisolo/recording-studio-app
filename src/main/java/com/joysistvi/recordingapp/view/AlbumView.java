@@ -204,5 +204,65 @@ public class AlbumView {
                     album.getArtistName());
         }
     }
+    public void handleMenu() {
+
+        while (true) {
+
+            System.out.println("\n===== Album Management =====");
+            System.out.println("1. View Albums");
+            System.out.println("2. Create Album");
+            System.out.println("3. Update Album");
+            System.out.println("4. Search Album");
+            System.out.println("5. Archive Album");
+            System.out.println("6. Restore Album");
+            System.out.println("7. Delete Album");
+            System.out.println("0. Back");
+            System.out.print("Enter choice: ");
+
+            int choice = forInt();
+
+            switch (choice) {
+                case 1:
+                    displayAllAlbums();
+                    break;
+                case 2:
+                    createAlbum();
+                    break;
+                case 3:
+                    updateAlbum();
+                    break;
+                case 4:
+                    searchAlbums();
+                    break;
+                case 5:
+                    archiveAlbum();
+                    break;
+                case 6:
+                    restoreAlbum();
+                    break;
+                case 7:
+                    deleteAlbum();
+                    break;
+                case 0:
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        }
+    }
+
+    private int forInt() {
+
+        while (!scanner.hasNextInt()) {
+            System.out.println("Invalid input. Please enter a number.");
+            scanner.nextLine();
+            System.out.print("Try again: ");
+        }
+
+        int number = scanner.nextInt();
+        scanner.nextLine();
+
+        return number;
+    }
 
 }
