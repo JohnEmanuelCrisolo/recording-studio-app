@@ -1,6 +1,7 @@
 package com.joysistvi.recordingapp.repository;
 
 import com.joysistvi.recordingapp.model.Playlist;
+import com.joysistvi.recordingapp.model.Song;
 import java.util.List;
 
 public interface PlaylistRepository {
@@ -13,5 +14,8 @@ public interface PlaylistRepository {
     public boolean archiveById(int id);
     public boolean restoreById(int id);
     public List<Playlist> searchByName(String keyword);
+    public List<Song> findSongsByPlaylistId(int playlistId);
+    public boolean addSongToPlaylist(int playlistId, int songId);
+    public boolean removeSongFromPlaylist(int playlistId, int songId);
 
 }

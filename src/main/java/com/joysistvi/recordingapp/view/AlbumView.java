@@ -5,6 +5,7 @@ import com.joysistvi.recordingapp.model.Album;
 import com.joysistvi.recordingapp.service.AlbumService;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class AlbumView {
@@ -22,21 +23,26 @@ public class AlbumView {
         List<Album> albums = albumService.getAllActiveAlbums();
 
         System.out.println("\n----- Albums -----");
-        System.out.printf("%-4s %-20s %-8s %-20s%n", "ID", "Name", "Year", "Artist");
+        TableFormatter.printBorder(4, 20, 8, 20);
+        TableFormatter.printRow(new int[]{4, 20, 8, 20}, "ID", "Name", "Year", "Artist");
+        TableFormatter.printBorder(4, 20, 8, 20);
 
         if (albums == null || albums.isEmpty()) {
             System.out.println("No active albums found... ");
+            TableFormatter.printBorder(4, 20, 8, 20);
             return;
         }
 
         for (Album album : albums) {
 
-            System.out.printf("%-4d %-20s %-8d %-20s%n",
+            TableFormatter.printRow(new int[]{4, 20, 8, 20},
                     album.getId(),
                     album.getName(),
                     album.getYear(),
                     album.getArtistName());
         }
+
+        TableFormatter.printBorder(4, 20, 8, 20);
     }
 
     private void displayAllArchivedAlbums() {
@@ -44,21 +50,26 @@ public class AlbumView {
         List<Album> albums = albumService.getAllArchivedAlbums();
 
         System.out.println("\n----- Archived Albums -----");
-        System.out.printf("%-4s %-20s %-8s %-20s%n", "ID", "Name", "Year", "Artist");
+        TableFormatter.printBorder(4, 20, 8, 20);
+        TableFormatter.printRow(new int[]{4, 20, 8, 20}, "ID", "Name", "Year", "Artist");
+        TableFormatter.printBorder(4, 20, 8, 20);
 
         if (albums == null || albums.isEmpty()) {
             System.out.println("No archived albums found... ");
+            TableFormatter.printBorder(4, 20, 8, 20);
             return;
         }
 
         for (Album album : albums) {
 
-            System.out.printf("%-4d %-20s %-8d %-20s%n",
+            TableFormatter.printRow(new int[]{4, 20, 8, 20},
                     album.getId(),
                     album.getName(),
                     album.getYear(),
                     album.getArtistName());
         }
+
+        TableFormatter.printBorder(4, 20, 8, 20);
     }
 
     public void createAlbum() {
@@ -69,11 +80,10 @@ public class AlbumView {
         String name = scanner.nextLine();
 
         System.out.print("Enter release year: ");
-        int year = scanner.nextInt();
+        int year = promptForInt();
 
         System.out.print("Enter artist ID: ");
-        int artistId = scanner.nextInt();
-        scanner.nextLine();
+        int artistId = promptForInt();
 
         boolean created = albumService.createAlbum(name, year, artistId);
 
@@ -92,18 +102,16 @@ public class AlbumView {
         System.out.println("\n----- Update Album -----");
 
         System.out.print("Enter album ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         System.out.print("Enter new album name: ");
         String name = scanner.nextLine();
 
         System.out.print("Enter new release year: ");
-        int year = scanner.nextInt();
+        int year = promptForInt();
 
         System.out.print("Enter new artist ID: ");
-        int artistId = scanner.nextInt();
-        scanner.nextLine();
+        int artistId = promptForInt();
 
         boolean updated = albumService.updateAlbum(id, name, year, artistId);
 
@@ -121,8 +129,7 @@ public class AlbumView {
 
         System.out.println("\n----- Delete Album -----");
         System.out.print("Enter album ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean deleted = albumService.deleteAlbum(id);
 
@@ -140,8 +147,7 @@ public class AlbumView {
 
         System.out.println("\n----- Archive Album -----");
         System.out.print("Enter album ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean archived = albumService.archiveAlbum(id);
 
@@ -165,8 +171,7 @@ public class AlbumView {
 
         System.out.println("\n----- Restore Album -----");
         System.out.print("Enter album ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean restored = albumService.restoreAlbum(id);
 
@@ -188,21 +193,26 @@ public class AlbumView {
 
         System.out.println("\n----- Search Album (Keyword: '" +
                 keyword.trim() + "') -----");
-        System.out.printf("%-4s %-20s %-8s %-20s%n", "ID", "Album Name", "Year", "Artist");
+        TableFormatter.printBorder(4, 20, 8, 20);
+        TableFormatter.printRow(new int[]{4, 20, 8, 20}, "ID", "Album Name", "Year", "Artist");
+        TableFormatter.printBorder(4, 20, 8, 20);
 
         if (albums.isEmpty()) {
             System.out.println("No album found.");
+            TableFormatter.printBorder(4, 20, 8, 20);
             return;
         }
 
         for (Album album : albums) {
 
-            System.out.printf("%-4d %-20s %-8d %-20s%n",
+            TableFormatter.printRow(new int[]{4, 20, 8, 20},
                     album.getId(),
                     album.getName(),
                     album.getYear(),
                     album.getArtistName());
         }
+
+        TableFormatter.printBorder(4, 20, 8, 20);
     }
     public void handleMenu() {
 
@@ -219,7 +229,7 @@ public class AlbumView {
             System.out.println("0. Back");
             System.out.print("Enter choice: ");
 
-            int choice = forInt();
+            int choice = promptForInt();
 
             switch (choice) {
                 case 1:
@@ -248,21 +258,26 @@ public class AlbumView {
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
+
+            ConsoleUtil.clearScreen(scanner);
         }
     }
 
-    private int forInt() {
+    private int promptForInt() {
 
-        while (!scanner.hasNextInt()) {
-            System.out.println("Invalid input. Please enter a number.");
-            scanner.nextLine();
-            System.out.print("Try again: ");
+        while (true) {
+            if (!scanner.hasNextLine()) {
+                throw new NoSuchElementException("Input ended");
+            }
+
+            String input = scanner.nextLine().trim();
+
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                System.out.print("Try again: ");
+            }
         }
-
-        int number = scanner.nextInt();
-        scanner.nextLine();
-
-        return number;
     }
-
 }

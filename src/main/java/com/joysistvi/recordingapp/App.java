@@ -1,5 +1,5 @@
 package com.joysistvi.recordingapp;
-
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 import com.joysistvi.recordingapp.config.DbConnection;
@@ -53,7 +53,7 @@ public class App {
         // Playlists
         PlaylistRepository playlistRepository = new PlaylistRepositoryImpl(dbConnection);
         PlaylistService playlistService = new PlaylistServiceImpl(playlistRepository);
-        playlistView = new PlaylistView(playlistService, scanner);
+        playlistView = new PlaylistView(playlistService, scanner, songView);
     }
 
     public static void main(String[] args) {
@@ -63,14 +63,17 @@ public class App {
     }
 
     public void run() {
+        try {
+            while (true) {
+                showAuthMenuAndAuthenticate();
 
-        while (true) {
-
-            showAuthMenuAndAuthenticate();
-
-            if (currentUser != null) {
-                dashboard();
+                if (currentUser != null) {
+                    clearScreen();
+                    dashboard();
+                }
             }
+        } catch (NoSuchElementException e) {
+            System.out.println("\nInput ended. Closing application.");
         }
     }
 
@@ -90,10 +93,14 @@ public class App {
 
                 case 1:
                     login();
+                    if (currentUser == null) {
+                        clearScreen();
+                    }
                     break;
 
                 case 2:
                     userView.createUser();
+                    clearScreen();
                     break;
 
                 case 0:
@@ -103,6 +110,7 @@ public class App {
 
                 default:
                     System.out.println("Invalid choice. Please try again.");
+                    clearScreen();
             }
         }
     }
@@ -119,7 +127,7 @@ public class App {
 
         if (userService.loginUser(username, password)) {
 
-            currentUser = userService.findUserByUsername(username);
+            currentUser = userService.findUserByUsername(username.trim());
         }
     }
 
@@ -127,13 +135,32 @@ public class App {
 
         while (currentUser != null) {
 
-            System.out.println("\n===== Recording Studio Dashboard =====");
-            System.out.println("Logged in as: " + currentUser.getUsername());
-            System.out.println("1. Song Management");
-            System.out.println("2. Artist Management");
-            System.out.println("3. Album Management");
-            System.out.println("4. User Management");
-            System.out.println("5. Playlist Management");
+            boolean admin = isAdmin();
+            boolean user = isUser();
+
+            if (!admin && !user) {
+                System.out.println("Unknown role. Please log in again.");
+                currentUser = null;
+                clearScreen();
+                return;
+            }
+
+            System.out.println(admin ? "\n===== ADMIN DASHBOARD =====" : "\n===== USER DASHBOARD =====");
+            System.out.println("Logged in as: " + currentUser.getUsername()
+                    + " (" + currentUser.getRole().trim().toUpperCase() + ")");
+
+            if (admin) {
+                System.out.println("1. Manage Artists");
+                System.out.println("2. Manage Albums");
+                System.out.println("3. Manage Songs");
+                System.out.println("4. Manage Users");
+            } else {
+                System.out.println("1. Browse Artists, Albums, Songs");
+                System.out.println("2. Search Songs");
+                System.out.println("3. Manage Playlist");
+                System.out.println("4. Add / Remove Songs in Playlist");
+            }
+
             System.out.println("0. Logout");
             System.out.print("Enter choice: ");
 
@@ -142,48 +169,84 @@ public class App {
             switch (choice) {
 
                 case 1:
-                    songView.handleMenu();
+                    if (admin) {
+                        artistView.handleMenu();
+                    } else {
+                        artistView.displayAllArtists();
+                        albumView.displayAllAlbums();
+                        songView.displayAllSongs();
+                    }
                     break;
 
                 case 2:
-                    artistView.handleMenu();
+                    if (admin) {
+                        albumView.handleMenu();
+                    } else {
+                        songView.searchSongs();
+                    }
                     break;
 
                 case 3:
-                    albumView.handleMenu();
+                    if (admin) {
+                        songView.handleMenu();
+                    } else {
+                        playlistView.handleMenu();
+                    }
                     break;
 
                 case 4:
-                    userView.handleMenu();
-                    break;
-
-                case 5:
-                    playlistView.handleMenu();
+                    if (admin) {
+                        userView.handleMenu();
+                    } else {
+                        playlistView.managePlaylistSongs();
+                    }
                     break;
 
                 case 0:
                     currentUser = null;
                     System.out.println("Logged out successfully.");
+                    clearScreen();
                     return;
 
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
+
+            clearScreen();
         }
     }
 
+    private boolean isAdmin() {
+        return currentUser != null
+                && currentUser.getRole() != null
+                && currentUser.getRole().trim().equalsIgnoreCase("admin");
+    }
+
+    private boolean isUser() {
+        return currentUser != null
+                && currentUser.getRole() != null
+                && currentUser.getRole().trim().equalsIgnoreCase("user");
+    }
+
+    private void clearScreen() {
+        ConsoleUtil.clearScreen(scanner);
+    }
+
     private int promptForInt() {
+        while (true) {
+            if (!scanner.hasNextLine()) {
+                throw new NoSuchElementException("Input ended");
+            }
 
-        while (!scanner.hasNextInt()) {
-            System.out.println("Invalid input. Please enter a number.");
-            scanner.nextLine();
-            System.out.print("Try again: ");
+            String input = scanner.nextLine().trim();
+
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                System.out.print("Try again: ");
+            }
         }
-
-        int number = scanner.nextInt();
-        scanner.nextLine();
-
-        return number;
     }
 
 }

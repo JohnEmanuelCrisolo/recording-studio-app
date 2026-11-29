@@ -5,6 +5,7 @@ import com.joysistvi.recordingapp.model.User;
 import com.joysistvi.recordingapp.service.UserService;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class UserView {
@@ -22,22 +23,26 @@ public class UserView {
         List<User> users = userService.getAllActiveUsers();
 
         System.out.println("\n----- Users -----");
-        System.out.printf("%-4s %-20s %-30s %-15s%n",
-                "ID", "Username", "Email", "Role");
+        TableFormatter.printBorder(4, 20, 30, 15);
+        TableFormatter.printRow(new int[]{4, 20, 30, 15}, "ID", "Username", "Email", "Role");
+        TableFormatter.printBorder(4, 20, 30, 15);
 
         if (users == null || users.isEmpty()) {
             System.out.println("No active users found... ");
+            TableFormatter.printBorder(4, 20, 30, 15);
             return;
         }
 
         for (User user : users) {
 
-            System.out.printf("%-4d %-20s %-30s %-15s%n",
+            TableFormatter.printRow(new int[]{4, 20, 30, 15},
                     user.getId(),
                     user.getUsername(),
                     user.getEmail(),
                     user.getRole());
         }
+
+        TableFormatter.printBorder(4, 20, 30, 15);
     }
 
     private void displayAllArchivedUsers() {
@@ -45,22 +50,26 @@ public class UserView {
         List<User> users = userService.getAllArchivedUsers();
 
         System.out.println("\n----- Archived Users -----");
-        System.out.printf("%-4s %-20s %-30s %-15s%n",
-                "ID", "Username", "Email", "Role");
+        TableFormatter.printBorder(4, 20, 30, 15);
+        TableFormatter.printRow(new int[]{4, 20, 30, 15}, "ID", "Username", "Email", "Role");
+        TableFormatter.printBorder(4, 20, 30, 15);
 
         if (users == null || users.isEmpty()) {
             System.out.println("No archived users found... ");
+            TableFormatter.printBorder(4, 20, 30, 15);
             return;
         }
 
         for (User user : users) {
 
-            System.out.printf("%-4d %-20s %-30s %-15s%n",
+            TableFormatter.printRow(new int[]{4, 20, 30, 15},
                     user.getId(),
                     user.getUsername(),
                     user.getEmail(),
                     user.getRole());
         }
+
+        TableFormatter.printBorder(4, 20, 30, 15);
     }
 
     public void createUser() {
@@ -93,8 +102,7 @@ public class UserView {
         System.out.println("\n----- Update User -----");
 
         System.out.print("Enter user ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         System.out.print("Enter new username: ");
         String username = scanner.nextLine();
@@ -118,8 +126,7 @@ public class UserView {
 
         System.out.println("\n----- Delete User -----");
         System.out.print("Enter user ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean deleted = userService.deleteUser(id);
 
@@ -137,8 +144,7 @@ public class UserView {
 
         System.out.println("\n----- Archive User -----");
         System.out.print("Enter user ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean archived = userService.archiveUser(id);
 
@@ -162,8 +168,7 @@ public class UserView {
 
         System.out.println("\n----- Restore User -----");
         System.out.print("Enter user ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean restored = userService.restoreUser(id);
 
@@ -185,22 +190,26 @@ public class UserView {
 
         System.out.println("\n----- Search Users (Keyword: '" +
                 keyword.trim() + "') -----");
-        System.out.printf("%-4s %-20s %-30s %-15s%n",
-                "ID", "Username", "Email", "Role");
+        TableFormatter.printBorder(4, 20, 30, 15);
+        TableFormatter.printRow(new int[]{4, 20, 30, 15}, "ID", "Username", "Email", "Role");
+        TableFormatter.printBorder(4, 20, 30, 15);
 
         if (users.isEmpty()) {
             System.out.println("No users found.");
+            TableFormatter.printBorder(4, 20, 30, 15);
             return;
         }
 
         for (User user : users) {
 
-            System.out.printf("%-4d %-20s %-30s %-15s%n",
+            TableFormatter.printRow(new int[]{4, 20, 30, 15},
                     user.getId(),
                     user.getUsername(),
                     user.getEmail(),
                     user.getRole());
         }
+
+        TableFormatter.printBorder(4, 20, 30, 15);
     }
 
     public void loginUser() {
@@ -259,21 +268,26 @@ public class UserView {
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
+
+            ConsoleUtil.clearScreen(scanner);
         }
     }
 
     private int promptForInt() {
 
-        while (!scanner.hasNextInt()) {
-            System.out.println("Invalid input. Please enter a number.");
-            scanner.nextLine();
-            System.out.print("Try again: ");
+        while (true) {
+            if (!scanner.hasNextLine()) {
+                throw new NoSuchElementException("Input ended");
+            }
+
+            String input = scanner.nextLine().trim();
+
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                System.out.print("Try again: ");
+            }
         }
-
-        int number = scanner.nextInt();
-        scanner.nextLine();
-
-        return number;
     }
-
 }

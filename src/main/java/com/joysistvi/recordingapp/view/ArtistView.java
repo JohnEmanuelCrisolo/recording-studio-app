@@ -2,6 +2,7 @@
 package com.joysistvi.recordingapp.view;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 import com.joysistvi.recordingapp.model.Artists;
@@ -22,19 +23,22 @@ public class ArtistView {
         List<Artists> artists = artistService.getAllActiveArtists();
 
         System.out.println("\n----- Artists -----");
-        System.out.printf("%-4s %-25s%n", "ID", "Artist Name");
+        TableFormatter.printBorder(4, 25);
+        TableFormatter.printRow(new int[]{4, 25}, "ID", "Artist Name");
+        TableFormatter.printBorder(4, 25);
 
         if (artists == null || artists.isEmpty()) {
             System.out.println("No active artists found... ");
+            TableFormatter.printBorder(4, 25);
             return;
         }
 
         for (Artists artist : artists) {
 
-            System.out.printf("%-4d %-25s%n",
-                    artist.getID(),
-                    artist.getName());
+            TableFormatter.printRow(new int[]{4, 25}, artist.getID(), artist.getName());
         }
+
+        TableFormatter.printBorder(4, 25);
     }
 
     private void displayAllArchivedArtists() {
@@ -42,19 +46,22 @@ public class ArtistView {
         List<Artists> artists = artistService.getAllArchivedArtists();
 
         System.out.println("\n----- Archived Artists -----");
-        System.out.printf("%-4s %-25s%n", "ID", "Artist Name");
+        TableFormatter.printBorder(4, 25);
+        TableFormatter.printRow(new int[]{4, 25}, "ID", "Artist Name");
+        TableFormatter.printBorder(4, 25);
 
         if (artists == null || artists.isEmpty()) {
             System.out.println("No archived artists found... ");
+            TableFormatter.printBorder(4, 25);
             return;
         }
 
         for (Artists artist : artists) {
 
-            System.out.printf("%-4d %-25s%n",
-                    artist.getID(),
-                    artist.getName());
+            TableFormatter.printRow(new int[]{4, 25}, artist.getID(), artist.getName());
         }
+
+        TableFormatter.printBorder(4, 25);
     }
 
     public void createArtist() {
@@ -79,8 +86,7 @@ public class ArtistView {
 
         System.out.println("\n----- Update Artist -----");
         System.out.print("Enter artist ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         System.out.print("Enter new artist name: ");
         String name = scanner.nextLine();
@@ -101,8 +107,7 @@ public class ArtistView {
 
         System.out.println("\n----- Delete Artist -----");
         System.out.print("Enter artist ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean deleted = artistService.deleteArtist(id);
 
@@ -120,8 +125,7 @@ public class ArtistView {
 
         System.out.println("\n----- Archive Artist -----");
         System.out.print("Enter artist ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean archived = artistService.archiveArtist(id);
 
@@ -145,8 +149,7 @@ public class ArtistView {
 
         System.out.println("\n----- Restore Artist -----");
         System.out.print("Enter artist ID: ");
-        int id = scanner.nextInt();
-        scanner.nextLine();
+        int id = promptForInt();
 
         boolean restored = artistService.restoreArtist(id);
 
@@ -168,19 +171,22 @@ public class ArtistView {
 
         System.out.println("\n----- Search Artists (Keyword: '" +
                 keyword.trim() + "') -----");
-        System.out.printf("%-4s %-25s%n", "ID", "Artist Name");
+        TableFormatter.printBorder(4, 25);
+        TableFormatter.printRow(new int[]{4, 25}, "ID", "Artist Name");
+        TableFormatter.printBorder(4, 25);
 
         if (artists.isEmpty()) {
             System.out.println("No artists found.");
+            TableFormatter.printBorder(4, 25);
             return;
         }
 
         for (Artists artist : artists) {
 
-            System.out.printf("%-4d %-25s%n",
-                    artist.getID(),
-                    artist.getName());
+            TableFormatter.printRow(new int[]{4, 25}, artist.getID(), artist.getName());
         }
+
+        TableFormatter.printBorder(4, 25);
     }
     public void handleMenu() {
 
@@ -226,21 +232,26 @@ public class ArtistView {
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
+
+            ConsoleUtil.clearScreen(scanner);
         }
     }
 
     private int promptForInt() {
 
-        while (!scanner.hasNextInt()) {
-            System.out.println("Invalid input. Please enter a number.");
-            scanner.nextLine();
-            System.out.print("Try again: ");
+        while (true) {
+            if (!scanner.hasNextLine()) {
+                throw new NoSuchElementException("Input ended");
+            }
+
+            String input = scanner.nextLine().trim();
+
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                System.out.print("Try again: ");
+            }
         }
-
-        int number = scanner.nextInt();
-        scanner.nextLine();
-
-        return number;
     }
-
 }

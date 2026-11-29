@@ -4,6 +4,7 @@ import com.joysistvi.recordingapp.model.Song;
 import com.joysistvi.recordingapp.service.SongService;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class SongView {
@@ -21,23 +22,28 @@ public class SongView {
         List<Song> songs = songService.getAllActiveSongs();
 
         System.out.println("\n----- Songs -----");
-        System.out.printf("%-4s %-25s %-15s %-10s %-20s%n",
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
+        TableFormatter.printRow(new int[]{4, 25, 15, 10, 20},
                 "ID", "Title", "Genre", "Length", "Album");
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
 
         if (songs == null || songs.isEmpty()) {
             System.out.println("No active songs found...");
+            TableFormatter.printBorder(4, 25, 15, 10, 20);
             return;
         }
 
         for (Song song : songs) {
 
-            System.out.printf("%-4d %-25s %-15s %-10s %-20s%n",
+            TableFormatter.printRow(new int[]{4, 25, 15, 10, 20},
                     song.getId(),
                     song.getTitle(),
                     song.getGenre(),
                     song.getLength(),
                     song.getAlbumName());
         }
+
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
     }
 
     private void displayAllArchivedSongs() {
@@ -45,23 +51,28 @@ public class SongView {
         List<Song> songs = songService.getAllArchivedSongs();
 
         System.out.println("\n----- Archived Songs -----");
-        System.out.printf("%-4s %-25s %-15s %-10s %-20s%n",
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
+        TableFormatter.printRow(new int[]{4, 25, 15, 10, 20},
                 "ID", "Title", "Genre", "Length", "Album");
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
 
         if (songs == null || songs.isEmpty()) {
             System.out.println("No archived songs found...");
+            TableFormatter.printBorder(4, 25, 15, 10, 20);
             return;
         }
 
         for (Song song : songs) {
 
-            System.out.printf("%-4d %-25s %-15s %-10s %-20s%n",
+            TableFormatter.printRow(new int[]{4, 25, 15, 10, 20},
                     song.getId(),
                     song.getTitle(),
                     song.getGenre(),
                     song.getLength(),
                     song.getAlbumName());
         }
+
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
     }
 
     public void createSong() {
@@ -196,37 +207,46 @@ public class SongView {
         System.out.println("\n----- Search Songs (Keyword: '" +
                 keyword.trim() + "') -----");
 
-        System.out.printf("%-4s %-25s %-15s %-10s %-20s%n",
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
+        TableFormatter.printRow(new int[]{4, 25, 15, 10, 20},
                 "ID", "Title", "Genre", "Length", "Album");
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
 
         if (songs.isEmpty()) {
             System.out.println("No songs found.");
+            TableFormatter.printBorder(4, 25, 15, 10, 20);
             return;
         }
 
         for (Song song : songs) {
 
-            System.out.printf("%-4d %-25s %-15s %-10s %-20s%n",
+            TableFormatter.printRow(new int[]{4, 25, 15, 10, 20},
                     song.getId(),
                     song.getTitle(),
                     song.getGenre(),
                     song.getLength(),
                     song.getAlbumName());
         }
+
+        TableFormatter.printBorder(4, 25, 15, 10, 20);
     }
 
     private int promptForInt() {
 
-        while (!scanner.hasNextInt()) {
-            System.out.println("Invalid input. Please enter a number.");
-            scanner.nextLine();
-            System.out.print("Try again: ");
+        while (true) {
+            if (!scanner.hasNextLine()) {
+                throw new NoSuchElementException("Input ended");
+            }
+
+            String input = scanner.nextLine().trim();
+
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                System.out.print("Try again: ");
+            }
         }
-
-        int number = scanner.nextInt();
-        scanner.nextLine();
-
-        return number;
     }
 
     public void handleMenu() {
@@ -273,6 +293,8 @@ public class SongView {
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
+
+            ConsoleUtil.clearScreen(scanner);
         }
     }
 

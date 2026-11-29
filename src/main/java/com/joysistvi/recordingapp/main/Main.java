@@ -8,6 +8,7 @@ import java.sql.Statement;
 import java.sql.*;
 
 import org.mindrot.jbcrypt.BCrypt;
+import com.joysistvi.recordingapp.view.TableFormatter;
 
 public class Main {
     static String url = "jdbc:mysql://localhost:3306/recording_studio_db";
@@ -49,7 +50,9 @@ public class Main {
              ResultSet resultSet = statement.executeQuery(query)) {
 
             System.out.println("\n----- Albums -----");
-            System.out.printf("%-4s %-20s %-8s %-20s%n", "ID", "Name", "Year", "Artist");
+            TableFormatter.printBorder(4, 20, 8, 20);
+            TableFormatter.printRow(new int[]{4, 20, 8, 20}, "ID", "Name", "Year", "Artist");
+            TableFormatter.printBorder(4, 20, 8, 20);
 
             while (resultSet.next()) {
                 int id = resultSet.getInt("id");
@@ -57,8 +60,10 @@ public class Main {
                 int year = resultSet.getInt("year");
                 String artistName = resultSet.getString("artist_name");
 
-                System.out.printf("%-4d %-20s %-8d %-20s%n", id, name, year, artistName);
+                TableFormatter.printRow(new int[]{4, 20, 8, 20}, id, name, year, artistName);
             }
+
+            TableFormatter.printBorder(4, 20, 8, 20);
 
         } catch (SQLException e) {
             System.out.println("Read Albums: " + e.getMessage());
@@ -186,14 +191,18 @@ public class Main {
              ResultSet resultSet = statement.executeQuery(query)) {
 
             System.out.println("\n----- Artists -----");
-            System.out.printf("%-4s %-25s%n", "ID", "Artist Name");
+            TableFormatter.printBorder(4, 25);
+            TableFormatter.printRow(new int[]{4, 25}, "ID", "Artist Name");
+            TableFormatter.printBorder(4, 25);
 
             while (resultSet.next()) {
                 int id = resultSet.getInt("id");
                 String name = resultSet.getString("name");
 
-                System.out.printf("%-4d %-25s%n", id, name);
+                TableFormatter.printRow(new int[]{4, 25}, id, name);
             }
+
+            TableFormatter.printBorder(4, 25);
 
         } catch (SQLException e) {
             System.out.println("Read Artists: " + e.getMessage());
@@ -364,16 +373,20 @@ public class Main {
             try (ResultSet res = prep.executeQuery()) {
                 System.out.println("\n----- Search Artists (Keyword: '" +
                         cleanKeyword + "') -----");
-                System.out.printf("%-4s %-25s%n", "ID", "Artist Name");
+                TableFormatter.printBorder(4, 25);
+                TableFormatter.printRow(new int[]{4, 25}, "ID", "Artist Name");
+                TableFormatter.printBorder(4, 25);
 
                 boolean found = false;
 
                 while (res.next()) {
                     found = true;
-                    System.out.printf("%-4d %-25s%n",
+                    TableFormatter.printRow(new int[]{4, 25},
                             res.getInt("id"),
                             res.getString("name"));
                 }
+
+                TableFormatter.printBorder(4, 25);
 
                 if (!found) {
                     System.out.println("No artists found.");
@@ -403,16 +416,20 @@ public class Main {
             try (ResultSet res = prep.executeQuery()) {
                 System.out.println("\n----- Search Album (Keyword: '" +
                         cleanKeyword + "') -----");
-                System.out.printf("%-4s %-25s%n", "ID", "Album Name");
+                TableFormatter.printBorder(4, 20);
+                TableFormatter.printRow(new int[]{4, 20}, "ID", "Album Name");
+                TableFormatter.printBorder(4, 20);
 
                 boolean found = false;
 
                 while (res.next()) {
                     found = true;
-                    System.out.printf("%-4d %-25s%n",
+                    TableFormatter.printRow(new int[]{4, 20},
                             res.getInt("id"),
                             res.getString("name"));
                 }
+
+                TableFormatter.printBorder(4, 20);
 
                 if (!found) {
                     System.out.println("No album found.");

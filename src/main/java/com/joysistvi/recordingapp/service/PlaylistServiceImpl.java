@@ -1,6 +1,7 @@
 package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.Playlist;
+import com.joysistvi.recordingapp.model.Song;
 import com.joysistvi.recordingapp.repository.PlaylistRepository;
 
 import java.util.Collections;
@@ -107,6 +108,38 @@ public class PlaylistServiceImpl implements PlaylistService {
         }
 
         return playlistRepository.searchByName(keyword);
+    }
+
+    @Override
+    public List<Song> getSongsInPlaylist(int playlistId) {
+
+        if (playlistId <= 0) {
+            return Collections.emptyList();
+        }
+
+        return playlistRepository.findSongsByPlaylistId(playlistId);
+    }
+
+    @Override
+    public boolean addSongToPlaylist(int playlistId, int songId) {
+
+        if (playlistId <= 0 || songId <= 0) {
+            System.out.println("Playlist ID and song ID must be positive.");
+            return false;
+        }
+
+        return playlistRepository.addSongToPlaylist(playlistId, songId);
+    }
+
+    @Override
+    public boolean removeSongFromPlaylist(int playlistId, int songId) {
+
+        if (playlistId <= 0 || songId <= 0) {
+            System.out.println("Playlist ID and song ID must be positive.");
+            return false;
+        }
+
+        return playlistRepository.removeSongFromPlaylist(playlistId, songId);
     }
 
 }
