@@ -172,9 +172,7 @@ public class App {
                     if (admin) {
                         artistView.handleMenu();
                     } else {
-                        artistView.displayAllArtists();
-                        albumView.displayAllAlbums();
-                        songView.displayAllSongs();
+                        browseCatalog();
                     }
                     break;
 
@@ -208,6 +206,38 @@ public class App {
                     clearScreen();
                     return;
 
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+
+            clearScreen();
+        }
+    }
+
+    private void browseCatalog() {
+
+        while (true) {
+            System.out.println("\n===== Browse Catalog =====");
+            System.out.println("1. Browse Artists");
+            System.out.println("2. Browse Albums");
+            System.out.println("3. Browse Songs");
+            System.out.println("0. Back");
+            System.out.print("Enter choice: ");
+
+            int choice = promptForInt();
+
+            switch (choice) {
+                case 1:
+                    artistView.displayAllArtists();
+                    break;
+                case 2:
+                    albumView.displayAllAlbums();
+                    break;
+                case 3:
+                    songView.displayAllSongs();
+                    break;
+                case 0:
+                    return;
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }

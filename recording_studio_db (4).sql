@@ -193,7 +193,7 @@ ALTER TABLE `artists`
 --
 ALTER TABLE `playlists`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_playlists_user` (`user_id`);
+  ADD UNIQUE KEY `uq_playlists_user_id` (`user_id`);
 
 --
 -- Indexes for table `playlist_songs`
