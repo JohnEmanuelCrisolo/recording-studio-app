@@ -376,13 +376,13 @@ Use the exact `.jar` filename shown by `dir`.
 ### Application Screenshots
 
 #### Login Menu
-![Login Menu](screenshots/login.png)
+![Login Menu](Screenshots/login.png)
 
 #### Admin Menu
-![Admin Menu](screenshots/admin.png)
+![Admin Menu](Screenshots/admin.png)
 
 #### User Menu
-![User Menu](screenshots/user.png)
+![User Menu](Screenshots/user.png)
 
 ```
 
