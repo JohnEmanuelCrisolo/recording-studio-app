@@ -221,8 +221,6 @@ erDiagram
 
 ## Use Cases
 
-> 📝 **REPLACE / REVIEW:** Match this to your own use case diagram (you can embed it with `![Use Case Diagram](screenshots/use-case.png)`).
-
 **Both actors:**
 - Login
 
